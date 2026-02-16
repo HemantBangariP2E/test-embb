@@ -1,25 +1,61 @@
 import logo from './logo.svg';
 import './App.css';
+import { useEffect, useRef } from 'react';
+import { Navigate, redirect, Route, Routes } from "react-router"
 
+import Login from './Login';
+import Dashboard from './Dashboard';
+import APIKey from './APIkey';
 function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
+   const scriptLoaded = useRef(false);
+   useEffect(() => {
+      if (scriptLoaded.current) return;
+      scriptLoaded.current = true;
+  
+      if (document.querySelector('script[src="http://localhost:3001/my-widget.js"]')) {
+        return;
+      }
+  
+      const script = document.createElement("script");
+      script.src = "http://localhost:3001/my-widget.js";
+      script.async = true;
+      script.onload = () => {
+        if (window.renderMyWidget) {
+          console.log("Rendering Widget");
+          window.renderMyWidget(
+            "kalp-wallet-container",
+            localStorage.getItem('apiKey'), // Replace with your API key
+            "/dashboard" // Replace with your redirect URL
+          );
+        } else {
+          console.error("SDK not loaded yet");
+        }
+      };
+      document.body.appendChild(script);
+  
+      return () => {
+        script.remove();
+      };
+    }, []);
+
+ return !localStorage.getItem('apiKey') ?<Routes>
+       
+        <Route path="/api" element={<APIKey />} />
+        <Route path="*" element={<Navigate to="/api" replace />} />
+
+
+        {/* <Route path="/contact" element={<Contact />} /> */}
+      </Routes>: <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/api" element={<Dashboard />} />
+
+        {/* <Route path="/contact" element={<Contact />} /> */}
+      </Routes>
+  
+
+ 
+
 }
 
 export default App;
