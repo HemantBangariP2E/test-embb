@@ -5,6 +5,7 @@ import { Navigate, redirect, Route, Routes } from "react-router"
 
 import Login from './Login';
 import Dashboard from './Dashboard';
+import Game from './Game';
 import APIKey from './APIkey';
 function App() {
    const scriptLoaded = useRef(false);
@@ -47,8 +48,9 @@ function App() {
         {/* <Route path="/contact" element={<Contact />} /> */}
       </Routes>: <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/api" element={<Dashboard />} />
+        <Route path="/dashboard" element={<Game />} />
+        <Route path="/game" element={<Game />} />
+        <Route path="/api" element={<Game />} />
 
         {/* <Route path="/contact" element={<Contact />} /> */}
       </Routes>

@@ -1,6 +1,7 @@
 import {parseUnits, BrowserProvider, Contract } from 'ethers';
 import React, { useState, useEffect, use } from 'react'
 import { useNavigate } from 'react-router-dom';
+import './Dashboard.css';
 
 const SEPOLIA_CHAIN_ID = '0xaa36a7'; // 11155111 in hex
 
@@ -286,114 +287,138 @@ console.log("Setting initial account:", window.ethereum.selectedAddress);
   };
 
   return (
-    <div style={{ padding: '20px', maxWidth: '500px', margin: '0 auto', position: 'relative' }}>
-      <button 
-        onClick={handleLogout} 
-        style={logoutButtonStyle}
-      >
-        Logout
-      </button>
-      <h1>Dashboard</h1>
-      
-      {!account ? (
-        <button onClick={connectWallet} style={buttonStyle}>
-         Loading...
+    <div className="dashboard-container">
+      <div className="dashboard-header">
+        <h1 className="dashboard-title">Wallet Dashboard</h1>
+        <button 
+          onClick={handleLogout} 
+          className="logout-button"
+        >
+          <span className="logout-icon">↪</span>
+          Logout
         </button>
-      ) : localStorage.getItem('walletProvider')=='metamask' && !isSepoliaNetwork ? (
-        <div>
-          <p style={{ wordBreak: 'break-all' }}>
-            <strong>Connected:</strong> {account}
-          </p>
-          <p style={{ color: 'orange' }}>Please switch to Sepolia network to continue</p>
-          <button onClick={switchToSepolia} style={buttonStyle}>
-            Switch to Sepolia
-          </button>
-        </div>
-      ) : (
-        <div>
-          <p style={{ wordBreak: 'break-all' }}>
-            <strong>Connected:</strong> {account}
-          </p>
-          
-          <form onSubmit={sendTransaction}>
-            <div style={{ marginBottom: '15px' }}>
-              <label>Recipient Address:</label>
-              <input
-                type="text"
-                value={recipient}
-                onChange={(e) => { setRecipient(e.target.value); setUrl('');setTxHash(''); }}
-                placeholder="0x..."
-                style={inputStyle}
-              />
-            </div>
-            
-            <div style={{ marginBottom: '15px' }}>
-              <label>Amount (ETH):</label>
-              <input
-                type="number"
-                step="0.0001"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0.01"
-                style={inputStyle}
-              />
-            </div>
-            
-            <button type="submit" disabled={loading} style={buttonStyle}>
-              {loading ? 'Sending...' : 'Send ETH'}
+      </div>
+      
+      <div className="dashboard-content">
+        {!account ? (
+          <div className="wallet-card">
+            <div className="wallet-icon">🔐</div>
+            <h2>Connect Your Wallet</h2>
+            <p className="wallet-description">Connect your MetaMask wallet to get started</p>
+            <button onClick={connectWallet} className="connect-button">
+              <span className="button-icon">🔗</span>
+              Connect Wallet
             </button>
-          </form>
-        </div>
-      )}
-      
-      {error && (
-        <p style={{ color: 'red', marginTop: '10px' }}>{error}</p>
-      )}
-      
-      {txHash && (
-        <p style={{ color: 'green', marginTop: '10px', wordBreak: 'break-all' }}>
-          Transaction sent! Hash: {txHash}
-        </p>
-
-      )}
-        <br/>
-      {url && (
-        <p style={{ color: 'blue', marginTop: '10px', wordBreak: 'break-all' }}>
-          View Transaction: <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>
-        </p>  
-      )}
+          </div>
+        ) : localStorage.getItem('walletProvider')=='metamask' && !isSepoliaNetwork ? (
+          <div className="wallet-card network-warning">
+            <div className="wallet-status">
+              <div className="status-indicator connected"></div>
+              <div className="wallet-info">
+                <h3>Wallet Connected</h3>
+                <p className="wallet-address">{account}</p>
+              </div>
+            </div>
+            <div className="network-alert">
+              <span className="alert-icon">⚠️</span>
+              <p>Please switch to Sepolia network to continue</p>
+            </div>
+            <button onClick={switchToSepolia} className="network-button">
+              <span className="button-icon">🔄</span>
+              Switch to Sepolia
+            </button>
+          </div>
+        ) : (
+          <div className="wallet-card">
+            <div className="wallet-status">
+              <div className="status-indicator connected"></div>
+              <div className="wallet-info">
+                <h3>Wallet Connected</h3>
+                <p className="wallet-address">{account}</p>
+              </div>
+            </div>
+            
+            <div className="transaction-form-container">
+              <h3 className="form-title">Send Transaction</h3>
+              <form onSubmit={sendTransaction} className="transaction-form">
+                <div className="form-group">
+                  <label className="form-label">
+                    <span className="label-icon">📍</span>
+                    Recipient Address
+                  </label>
+                  <input
+                    type="text"
+                    value={recipient}
+                    onChange={(e) => { setRecipient(e.target.value); setUrl('');setTxHash(''); }}
+                    placeholder="0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb"
+                    className="form-input"
+                  />
+                </div>
+                
+                <div className="form-group">
+                  <label className="form-label">
+                    <span className="label-icon">💰</span>
+                    Amount (ETH)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.0001"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder="0.01"
+                    className="form-input"
+                  />
+                </div>
+                
+                <button 
+                  type="submit" 
+                  disabled={loading} 
+                  className={`submit-button ${loading ? 'loading' : ''}`}
+                >
+                  {loading ? (
+                    <>
+                      <span className="spinner"></span>
+                      Sending Transaction...
+                    </>
+                  ) : (
+                    <>
+                      <span className="button-icon">📤</span>
+                      Send ETH
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+        
+        {error && (
+          <div className="alert-message error">
+            <span className="alert-icon">❌</span>
+            <p>{error}</p>
+          </div>
+        )}
+        
+        {txHash && (
+          <div className="alert-message success">
+            <span className="alert-icon">✅</span>
+            <div className="success-content">
+              <p className="success-title">Transaction Successful!</p>
+              <p className="tx-hash">Hash: {txHash}</p>
+            </div>
+          </div>
+        )}
+        
+        {url && (
+          <div className="transaction-link">
+            <a href={url} target="_blank" rel="noopener noreferrer" className="explorer-link">
+              <span className="link-icon">🔗</span>
+              View on Explorer
+              <span className="external-icon">↗</span>
+            </a>
+          </div>
+        )}
+      </div>
     </div>
   )
-}
-
-const buttonStyle = {
-  padding: '10px 20px',
-  fontSize: '16px',
-  cursor: 'pointer',
-  backgroundColor: '#f6851b',
-  color: 'white',
-  border: 'none',
-  borderRadius: '5px',
-}
-
-const inputStyle = {
-  width: '100%',
-  padding: '10px',
-  fontSize: '14px',
-  marginTop: '5px',
-  borderRadius: '5px',
-  border: '1px solid #ccc',
-}
-
-const logoutButtonStyle = {
-  position: 'absolute',
-  top: '20px',
-  right: '20px',
-  padding: '8px 16px',
-  fontSize: '14px',
-  cursor: 'pointer',
-  backgroundColor: '#dc3545',
-  color: 'white',
-  border: 'none',
-  borderRadius: '5px',
 }
